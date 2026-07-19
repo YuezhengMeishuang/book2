@@ -1,0 +1,225 @@
+\documentclass[openany]{ctexbook}
+
+\xeCJKsetup{AutoFakeBold=true} % 将pdflatex换成xelatex后，需要手动防止字体报错
+\defaultfontfeatures{AutoFakeBold=2.5}
+\setmainfont{Times New Roman}
+\setmonofont{SimSun} % 设置等宽字体族，使\url可以调用以显示中文
+% \setCJKmonofont{Noto Sans Mono CJK SC}
+% \usepackage{ctex}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\usepackage{framed} % 用于加框
+\usepackage{fancyhdr} % 用于自定义页脚
+\usepackage{titlesec} % 用于自定义标题格式
+\usepackage{quotchap} % 用于给章节标题加入引言
+% \usepackage{epigraph} % 用于给子标题加入引言
+% \usepackage{indentfirst} % 使章标题后的首行缩进（好像默认就有，不需要这么做）
+\usepackage{hyperref} % 用于激活网址超链接
+\usepackage{changepage} % 提供 adjustwidth 环境
+% \usepackage{ulem} % 提供 \uline 命令
+\usepackage{xeCJKfntef} % 提供可以给中文换行的下划线，包名是 CJK font effect 的意思
+\usepackage{enumitem} % 自定义itemize和enumerate环境
+\usepackage{graphicx} % 允许插入图片；允许插入的图片与文本混排
+\usepackage{wrapfig} % 允许插入图片；允许插入的图片与文本混排
+\usepackage{tikz} % 允许使用tikz包绘制矢量图
+\usepackage{pifont} % 允许使用\ping 命令来输入一些字符
+\usepackage{makecell} % 允许在tabular环境内换行
+% \setCJKmainfont[
+%   BoldFont = SimHei, % 或 Source Han Sans SC Bold
+% ]{KaiTi}
+% \setmainfont{Times New Roman}
+
+% \includeonly{intro, chapter00}
+% \includeonly{chapter00}
+% \includeonly{intro, chapter00, chapter01, chapter02}
+% \includeonly{chapter02}
+
+\newcommand{\authorname}{乐正梅霜}
+% \newcommand{\indicate}[1]{\textbf{\underline{#1}}}
+% \newcommand{\indicate}[1]{\textbf{\CJKunderline*{#1}}} % 带*的会把标点跳过去，不带*的在标点下也有下划线
+\newcommand{\indicate}[1]{\textbf{\uline{#1}}} % 好像这两种都行，应该是xeCJKfntef包重写过了，问过kimi后，这是因为xeCJKfntef包加载了\ulem包
+\newcommand{\source}[1]{\indicate{#1}\label{def:#1}}
+\newcommand{\presource}[1]{\indicate{#1}\label{predef:#1}}
+\newcommand{\note}[1]{\hyperref[def:#1]{#1}}
+\newcommand{\inote}[1]{\hyperref[def:#1]{\indicate{#1}}}
+\newcommand{\labelsection}[1]{\section{#1\label{sec:#1}}}
+\newcommand{\labelsubsection}[1]{\subsection{#1\label{sec:#1}}}
+\newcommand{\later}[1]{}
+
+\newcommand{\divider}{\vspace{10pt}\hrule\vspace{10pt}}
+\newcommand{\smalltopic}[1]{\vspace{5pt}\noindent \indicate{#1}\vspace{5pt}}
+\newcommand{\another}{；\\\indent}
+
+\newcommand{\rigorous}{特别追求严谨性的读者}
+\newcommand{\trained}{一些熟悉相关领域的读者}
+
+\newcommand{\bilibili}[1]{b站：\url{https://www.bilibili.com/video/#1}}
+\newcommand{\bilibilip}[1]{人声本家：\url{https://www.bilibili.com/video/#1}}
+\newcommand{\bilibiliv}[1]{中v本家：\url{https://www.bilibili.com/video/#1}}
+\newcommand{\bilibilid}[1]{b站（因不可抗力因素换源为纯音乐版本）：\\\indent \qquad \quad \url{https://www.bilibili.com/video/#1}} % d是啥来着？忘了
+\newcommand{\bilibilit}[1]{b站（搬运+翻译，视频源不唯一）：\url{https://www.bilibili.com/video/#1}} % t是transport & translate
+\newcommand{\netease}[1]{网易云：\url{https://music.163.com/\#/song?id=#1}}
+\newcommand{\sing}[1]{5sing：\url{http://5sing.kugou.com/yc/#1.html}}
+\newcommand{\moegirl}[1]{萌娘百科：\url{https://mzh.moegirl.org.cn/#1}}
+\newcommand{\zhihu}[2]{知乎链接\url{https://www.zhihu.com/question/#1/answer/#2}}
+
+\newcommand{\id}[1]{@\underline{\kaishu#1}\ }
+\newcommand{\shortquote}[1]{“{\heiti#1}”}
+\newcommand{\timestamp}[1]{\texttt{new#1.pdf}}
+
+\newenvironment{explain}{\begin{adjustwidth}{0.05\linewidth}{0.05\linewidth}\kaishu}
+{\end{adjustwidth}}
+
+\newenvironment{logquote}{\begin{adjustwidth}{0.05\linewidth}{0.05\linewidth}\heiti}
+{\end{adjustwidth}}
+\newenvironment{chatquote}{\begin{itemize}[leftmargin=7em, rightmargin=1em]\heiti}
+{\end{itemize}}
+\newenvironment{chatexample}{\begin{itemize}[leftmargin=5.5em, rightmargin=1em]\heiti}
+{\end{itemize}}
+% 段落脚注命令，调试见test_9
+% ======================================================================
+\makeatletter
+\newcounter{parfnote}
+\renewcommand{\theparfnote}{\arabic{parfnote}}
+\def\parfnotestore{}
+
+% \newcommand{\@addparanote}[2]{\g@addto@macro\parfnotestore{\item[#1] #2}}
+
+% \newcommand{\paranote}[1]{%
+%     \stepcounter{parfnote}%
+%     % 关键：先用 \edef 将 \theparfnote 展开为固定数字，存储在临时宏中
+%     % 完全没用，原因不明
+%     % 也不是完全没用，拿\number\value{parfnote}替换，空格会变大
+%     \edef\@currentnum{\arabic{parfnote}}%
+%     % 显示正文上标（使用同样的 \@currentnum）
+%     \hbox{\@textsuperscript{\normalfont\theparfnote}}%
+%     % 现在直接调用，不需要 \expandafter，因为 \@currentnum 已经是纯数字
+%     % 还是需要的，不过因为不明原因，空格缩小了
+%     % 最后发现，空格是因为 \@addparanote 命令换了行，把换行删掉就没有了
+%     \expandafter\@addparanote\expandafter{\@currentnum}{#1}
+% }
+
+% 最后的解决方法是删掉所有换行。采用的代码是test_9/test_2里面的第一段代码。
+\newcommand{\paranote}[1]{\stepcounter{parfnote}\textsuperscript{\theparfnote}\protected@edef\@tempa{\noexpand\g@addto@macro\noexpand\parfnotestore{\noexpand\item[\theparfnote] #1}}\@tempa}
+
+\newcommand{\insertparanotes}{
+    \ifx\parfnotestore\@empty\else
+        \begin{center}\begin{minipage}{0.8\textwidth}
+        \footnotesize\heiti%\songti
+        \vspace{0.1em}\hrule\vspace{0.4em}
+        \begin{list}{}{
+            \setlength{\leftmargin}{1.5em}
+            \setlength{\itemsep}{0.3em}
+            \setlength{\parsep}{0pt}
+        }
+        \parfnotestore
+        \end{list}
+        % \vspace{0.1em}
+        \hrule\vspace{0.3em}
+        \end{minipage}\end{center}
+        \gdef\parfnotestore{}
+        \setcounter{parfnote}{0}
+    \fi
+}
+\makeatother
+% ======================================================================
+
+\begin{document}
+
+%kimi输出结果
+%\iffalse
+\begin{titlepage}
+    \centering
+    \vspace*{\fill} % 上半部分
+    {\Huge\bfseries 自我观察报告·上}\par\vspace{2cm}
+    \raggedleft % 作者信息右对齐
+    {\Large \authorname}\par
+    {\small beta1.0 \\ \today \\ \url{https://github.com/YuezhengMeishuang/book2}}
+    
+    \vfill % 用垂直填充分隔上下部分
+    
+    % 下半部分：名言警句
+    \raggedright % 左对齐
+    \begin{quote}
+        这一季豌豆就用来肥土吧。\\
+        \hfill—— 王树槐《父亲的菜园》\footnote{引文出自人教版语文（2004年版）四年级下册第28课，选入课本的版本有修改，修改幅度未知。有信源[1]称其曾发表于《儿童文学》2000年第7期，但我未找到原始刊物。
+        
+        [1]\url{https://www.cnblogs.com/2016-11-13/p/13216273.html}}
+    \end{quote}
+    
+    \vfill % 将注释推至页面底部
+    
+\end{titlepage}
+
+\makeatletter
+\let\cleardoublepage\clearpage % 将双页清理改为单页
+\makeatother
+
+\frontmatter                      % 书籍前文部分
+
+% 使用\titleformat调整\chapter格式
+\titleformat{\chapter}[display] % shape参数
+{\normalfont\Huge\bfseries\raggedright} % format参数
+{}        % label参数
+{20pt}                                   % sep参数
+{\Huge}                                  % before-code参数
+[] % after-code参数
+\titlespacing{\chapter}{0cm}{1cm}{1cm}
+
+\titleformat{\subsubsection}{\large\bfseries}{\thesubsubsection}{}{}
+
+\large
+\include{intro}
+
+\tableofcontents
+
+\mainmatter
+% \setcounter{secnumdepth}{-1} % 在这一段（到secnumdepth计数器重新变回2为止）中chapter、section、subsection不参与计数，目录中不会出现编号，序幕可以保留“序幕”作为前缀 
+% % 发现了\addcontentsline命令，但是没搞明白，先搁置
+
+% \titlespacing{\chapter}{0cm}{5cm}{1cm}
+% \include{chapter00}
+% \setcounter{secnumdepth}{2}
+
+% 使用\titleformat调整\chapter格式
+% 用了ctexbook以后仍然不能删，ctexbook的默认格式中，正文里不带章号
+\titleformat{\chapter}[display] % shape参数
+{\normalfont\Huge\bfseries\raggedright} % format参数
+{第\chinese{chapter}部分}        % label参数
+{20pt}                                   % sep参数
+{\Huge}                                  % before-code参数
+[] % after-code参数
+
+\titlespacing{\chapter}{0cm}{3.5cm}{2.5cm}
+\include{chapter00}
+
+\include{chapter01}
+
+% \include{chapter02}
+
+% \titlespacing{\chapter}{0cm}{5cm}{1cm}
+% \include{chapter03}
+
+% \setcounter{secnumdepth}{-1}
+% \titlespacing{\chapter}{0cm}{2cm}{2cm}
+% \include{midterm}
+% \setcounter{secnumdepth}{2}
+
+% \titlespacing{\chapter}{0cm}{4.5cm}{1.5cm}
+% \include{chapter04}
+
+% \titlespacing{\chapter}{0cm}{5cm}{1cm}
+% \include{chapter05}
+
+% \setcounter{secnumdepth}{-1}
+% \setcounter{footnote}{0}
+% \titlespacing{\chapter}{0cm}{18.5cm}{0.5cm}
+% \include{summary}
+
+% \backmatter
+% \titlespacing{\chapter}{0cm}{2cm}{2cm}
+% \include{appendix}
+% \include{postscript}
+
+
+\end{document}
